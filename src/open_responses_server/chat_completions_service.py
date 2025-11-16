@@ -182,8 +182,12 @@ async def _handle_streaming_request(client: LLMClient, request_data: dict) -> St
 
         except Exception as e:
             logger.error(f"Error during streaming chat completion: {e}")
+            error_msg = str(e)
+
+            # Define generator that uses the captured value
             async def error_stream():
-                yield f"data: {json.dumps({'error': str(e)})}\n\n".encode()
+                yield f"data: {json.dumps({'error': error_msg})}\\n\\n".encode('utf-8')
+
             return StreamingResponse(error_stream(), media_type="text/event-stream", status_code=500)
     
     async def final_error_stream():
@@ -232,4 +236,4 @@ async def handle_chat_completions(request: Request):
     if is_stream:
         return await _handle_streaming_request(client, request_data)
     else:
-        return await _handle_non_streaming_request(client, request_data) 
+        return await _handle_non_streaming_request(client, request_data)
