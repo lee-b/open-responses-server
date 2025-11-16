@@ -1,0 +1,6 @@
+services:
+  open-responses-server:
+    build: .
+    ports:
+      - 9939:9939
+
